@@ -26,14 +26,14 @@
     </form>
     <form method="post" action="{{ url_for('tri_market_delete', demand_uid=dm.uid) }}">
       <input type="hidden" name="back" value="{{ back }}">
-      <button class="btn ghost" type="submit" title="Supprimer définitivement" onclick="return confirm('Supprimer cette demande du marché ?')">🗑️</button>
+      <button class="btn ghost" type="submit" title="Supprimer définitivement" onclick="return confirm('Supprimer cette demande du marché ?')">{{ ui.icon('trash') }}</button>
     </form>
   </div>
 </div>
 {% endfor %}
 
 <details class="card add-demand-box" style="margin-top:16px; border:1px dashed var(--line); border-radius:12px; padding:16px; background:var(--bg)">
-  <summary style="cursor:pointer; font-weight:700; color:var(--accent)">➕ Ajouter une nouvelle demande au catalogue</summary>
+  <summary style="cursor:pointer; font-weight:600; color:var(--accent)">{{ ui.icon('plus') }} Ajouter une nouvelle demande au catalogue</summary>
   <form method="post" action="{{ url_for('tri_market_add') }}" style="margin-top:12px">
     <input type="hidden" name="back" value="{{ back }}">
     <div style="display:grid; gap:10px">
@@ -86,4 +86,3 @@
   </form>
 </details>
 {% endblock %}
-

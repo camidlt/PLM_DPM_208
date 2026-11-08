@@ -1,9 +1,10 @@
+{% import "_macros.html" as ui with context %}
 <div class="grid two">
   <form method="post" action="{{ url_for('owner_approve', notif_uid=n.uid) }}"
         onsubmit="return confirm('Passer {{ n.batteryId }} en « Waste » et créer l\'ordre de transfert ?')">
     <input type="hidden" name="back" value="{{ request.path }}">
     <p class="small muted">Validation sans modification des paramètres logistiques saisis par le garagiste.</p>
-    <button class="btn accent block" style="margin-top:10px" type="submit">✅ Accepter la demande</button>
+    <button class="btn accent block" style="margin-top:10px" type="submit">{{ ui.icon('check') }} Accepter la demande</button>
   </form>
   <form method="post" action="{{ url_for('owner_reject', notif_uid=n.uid) }}">
     <input type="hidden" name="back" value="{{ request.path }}">

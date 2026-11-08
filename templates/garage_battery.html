@@ -17,17 +17,17 @@
     <div class="card" id="report">
       <h2>Diagnostic</h2>
       {% if p.battery.status != 'Original' %}
-        <div class="alert info"><span class="icon">ℹ️</span>
+        <div class="alert info"><span class="icon">{{ ui.icon('alert') }}</span>
           <div>Statut actuel : <strong>{{ p.battery.status }}</strong>. Aucune action garagiste possible.</div></div>
         {% set t = p.transfer %}
         {% if t and t.state in ('ORDERED', 'SCHEDULED') %}
-        <div class="alert warn" style="margin-top:10px"><span class="icon">🚚</span><div>
+        <div class="alert warn" style="margin-top:10px"><span class="icon">{{ ui.icon('truck') }}</span><div>
           <strong>{{ 'Enlèvement prévu le ' ~ t.pickupDate ~ ' ' ~ (t.pickupSlot or '') if t.pickupDate else 'Enlèvement à planifier par le propriétaire' }}</strong>
           Vers {{ t.toName }}. Préparez la batterie (bornes protégées) et remettez-la au transporteur contre scellé.
           <div><a href="{{ url_for('transfer_detail', order_uid=t.uid) }}">Ordre de transfert</a></div></div></div>
         {% endif %}
       {% elif p.pending_request %}
-        <div class="alert warn"><span class="icon">⏳</span>
+        <div class="alert warn"><span class="icon">{{ ui.icon('alert') }}</span>
           <div><strong>Demande envoyée, en attente du propriétaire</strong>
           {{ p.pending_request.createdAt|replace('T', ' ') }} · {{ p.pending_request.reason }}</div></div>
       {% else %}

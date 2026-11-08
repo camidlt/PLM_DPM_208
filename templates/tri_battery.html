@@ -17,7 +17,7 @@
 {% else %}
   <div class="status-check bad card">
     <div>Statut du Battery Passport</div>
-    <div class="big">⛔ {{ p.battery.status|upper }}</div>
+    <div class="big">{{ ui.icon('x', 22) }} {{ p.battery.status|upper }}</div>
     <div>Statut NON à jour : ne pas prendre en charge, contacter le propriétaire.</div>
   </div>
 {% endif %}
@@ -25,15 +25,15 @@
 <div class="card">
   <h2>Réception</h2>
   {% if t and t.state == 'RECEIVED' %}
-    <div class="alert ok"><span class="icon">📦</span><div><strong>Réceptionnée</strong>
+    <div class="alert ok"><span class="icon">{{ ui.icon('package') }}</span><div><strong>Réceptionnée</strong>
       par {{ t.toName }} le {{ t.receivedAt|replace('T', ' ') }} (ordre {{ t.uid }})
       {% if t.receiptCode %}<div>Preuve de dépôt : <strong>{{ t.receiptCode }}</strong></div>{% endif %}
       {% if t.anomaly %}<div class="small">⚠ {{ t.anomaly }}</div>{% endif %}</div></div>
   {% elif t and t.state in ('ORDERED', 'SCHEDULED', 'PICKED_UP') and t.toUid != user.actor_uid %}
-    <div class="alert warn"><span class="icon">↪️</span><div>Cette batterie est attendue par
+    <div class="alert warn"><span class="icon">{{ ui.icon('arrow-right') }}</span><div>Cette batterie est attendue par
       <strong>{{ t.toName }}</strong>, pas par votre centre.</div></div>
   {% elif t and t.state in ('ORDERED', 'SCHEDULED') %}
-    <div class="alert info"><span class="icon">🕓</span><div><strong>Pas encore enlevée</strong>
+    <div class="alert info"><span class="icon">{{ ui.icon('alert') }}</span><div><strong>Pas encore enlevée</strong>
       {% if t.pickupDate %}Enlèvement prévu le {{ t.pickupDate }} {{ t.pickupSlot or '' }} chez {{ t.fromName }}.
       {% else %}Le transporteur n'est pas encore affecté.{% endif %}
       La réception sera possible à l'arrivée du transporteur.</div></div>
@@ -53,7 +53,7 @@
       </div>
       <label for="rcomment">Commentaire (optionnel)</label>
       <input id="rcomment" name="comment" placeholder="ex. stockée zone B, rack 4">
-      <button class="btn accent block" style="margin-top:10px" type="submit">📦 Confirmer la réception</button>
+      <button class="btn accent block" style="margin-top:10px" type="submit">{{ ui.icon('package') }} Confirmer la réception</button>
     </form>
     <details style="margin-top:12px"><summary class="small">Anomalie : refuser la réception</summary>
       <form method="post" action="{{ url_for('tri_refuse', battery_id=p.battery.batteryId) }}">
@@ -63,10 +63,10 @@
       </form>
     </details>
   {% elif t and t.state == 'REFUSED' %}
-    <div class="alert bad"><span class="icon">⛔</span><div><strong>Réception refusée</strong>
+    <div class="alert bad"><span class="icon">{{ ui.icon('x') }}</span><div><strong>Réception refusée</strong>
       {{ t.refusedAt|replace('T', ' ') }} : {{ t.refusalReason }}. En attente d'une redirection par le propriétaire.</div></div>
   {% else %}
-    <div class="alert warn"><span class="icon">❓</span><div>Aucun ordre de transfert pour cette batterie.</div></div>
+    <div class="alert warn"><span class="icon">{{ ui.icon('alert') }}</span><div>Aucun ordre de transfert pour cette batterie.</div></div>
   {% endif %}
 </div>
 

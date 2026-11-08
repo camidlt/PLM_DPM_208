@@ -6,7 +6,7 @@
 <p class="muted">Demandes des garages, statuts et transferts des batteries de votre flotte.</p>
 
 <div class="card" id="inbox">
-  <h2>🔔 Demandes en attente ({{ pending|length }})</h2>
+  <h2>{{ ui.icon('bell') }} Demandes en attente ({{ pending|length }})</h2>
   {% for n in pending %}
     <div class="card" style="background:var(--bg)">
       <div class="row" style="justify-content:space-between">
@@ -26,7 +26,7 @@
 </div>
 
 <div class="card" id="transfers">
-  <h2>🚚 Transferts vers les centres de tri</h2>
+  <h2>{{ ui.icon('truck') }} Transferts vers les centres de tri</h2>
   {% if transfers %}
   <div class="table-wrap"><table>
     <tr><th>Ordre</th><th>Batterie</th><th>Destination</th><th>Transporteur</th><th>Enlèvement</th><th>État</th></tr>

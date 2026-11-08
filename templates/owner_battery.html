@@ -7,7 +7,7 @@
 {{ ui.passport_header(p) }}
 {% if p.pending_request %}{% set n = p.pending_request %}
 <div class="card" style="border-color:var(--accent)">
-  <h2>🔔 Demande de {{ n.senderName }}</h2>
+  <h2>{{ ui.icon('bell') }} Demande de {{ n.senderName }}</h2>
   <p style="margin:.25rem 0">{{ ui.status_badge(n.fromStatus) }} → {{ ui.status_badge(n.requestedStatus) }}
     · {{ n.createdAt|replace('T', ' ') }}</p>
   <p><strong>Motif :</strong> {{ n.reason }}<br><span class="small muted">Diagnostic : {{ n.diagnostic }}</span></p>

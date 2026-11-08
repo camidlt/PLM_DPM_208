@@ -1,3 +1,4 @@
+{% import "_macros.html" as ui with context %}
 {# Défi 3 : aide à la décision du centre de tri. Variables : p, d (decision_context) #}
 {% set bid = p.battery.batteryId %}
 <section class="card dp" id="decision">
@@ -9,7 +10,7 @@
   {% set best = (r.options|selectattr('option', 'equalto', r.recommendation)|first) %}
 
   {% if d.decisions %}{% set last = d.decisions[0] %}
-    <div class="dp-done">✅ Décision enregistrée : <strong>{{ last.chosen }}</strong>
+    <div class="dp-done">{{ ui.icon('check') }} Décision enregistrée : <strong>{{ last.chosen }}</strong>
       <span class="muted">· {{ last.at[11:16] }} · {{ last.at[:10] }}</span></div>
   {% endif %}
 
@@ -20,9 +21,9 @@
     <div class="v-action">{{ r.action }}</div>
     <div class="v-chips">
       {% if r.gap is none %}<span class="v-chip">seule option autorisée</span>
-      {% elif r.gap < 5 %}<span class="v-chip warn">⚠️ décision serrée (+{{ r.gap }} pts vs {{ r.runner_up }})</span>
+      {% elif r.gap < 5 %}<span class="v-chip warn">Décision serrée (+{{ r.gap }} pts vs {{ r.runner_up }})</span>
       {% else %}<span class="v-chip">+{{ r.gap }} pts vs {{ r.runner_up }}</span>{% endif %}
-      {% if r.market_driven %}<span class="v-chip warn">⚖️ influencée par le marché</span>{% endif %}
+      {% if r.market_driven %}<span class="v-chip warn">Influencée par le marché</span>{% endif %}
       {% if not r.priorities.use_market %}<span class="v-chip">marché ignoré</span>{% endif %}
       {% if not r.priorities.use_hierarchy %}<span class="v-chip">sans préférence réemploi</span>{% endif %}
     </div>
@@ -36,7 +37,7 @@
     {% if d.decisions %}
       <button class="btn ghost block" type="submit">Enregistrer à nouveau : {{ r.recommendation }}</button>
     {% else %}
-      <button class="btn accent block big" type="submit">✅ Valider : {{ r.recommendation }}</button>
+      <button class="btn accent block big" type="submit">{{ ui.icon('check') }} Valider : {{ r.recommendation }}</button>
     {% endif %}
   </form>
   {% set others = r.options|selectattr('feasible')|rejectattr('option', 'equalto', r.recommendation)|list %}
@@ -154,14 +155,14 @@
           <button class="switch" type="submit" role="switch" aria-checked="{{ 'true' if dm.active else 'false' }}"
                   aria-label="{{ 'Désactiver' if dm.active else 'Activer' }} {{ dm.title }}"><span></span></button>
           <button type="submit" formaction="{{ url_for('tri_market_delete', demand_uid=dm.uid) }}"
-                  class="btn-del" title="Supprimer définitivement cette demande" onclick="return confirm('Supprimer cette demande du marché ?')">🗑️</button>
+                  class="btn-del" title="Supprimer définitivement cette demande" onclick="return confirm('Supprimer cette demande du marché ?')">{{ ui.icon('trash') }}</button>
         </div>
       </form>
     {% endfor %}
 
     {# Formulaire d'ajout rapide d'une nouvelle demande #}
     <details class="add-demand-box" style="margin-top:14px; border:1px dashed var(--line); border-radius:12px; padding:12px; background:var(--bg)">
-      <summary style="cursor:pointer; font-weight:700; color:var(--accent)">➕ Ajouter une nouvelle demande au marché</summary>
+      <summary style="cursor:pointer; font-weight:700; color:var(--accent)">{{ ui.icon('plus') }} Ajouter une nouvelle demande au marché</summary>
       <form method="post" action="{{ url_for('tri_market_add') }}" style="margin-top:10px">
         <input type="hidden" name="back" value="{{ url_for('tri_battery', battery_id=bid, tab='marche') }}#decision">
         <div style="display:grid; gap:8px">
@@ -263,7 +264,7 @@
           <strong>{{ dec.chosen }}</strong>
           {% if dec.overridden %}<span class="badge st-PENDING">≠ recommandation ({{ dec.recommendation }})</span>
           {% else %}<span class="badge st-APPROVED">conforme</span>{% endif %}
-          <div class="small muted">{{ dec.at|replace('T', ' ') }} · {{ dec.decidedBy }}{% if dec.demandTitle %} · 🛒 {{ dec.demandTitle }}{% endif %}</div>
+          <div class="small muted">{{ dec.at|replace('T', ' ') }} · {{ dec.decidedBy }}{% if dec.demandTitle %} · {{ ui.icon('package') }} {{ dec.demandTitle }}{% endif %}</div>
           {% if dec.comment %}<div class="small">« {{ dec.comment }} »</div>{% endif %}
         </div>
       {% endfor %}

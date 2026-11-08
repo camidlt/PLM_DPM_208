@@ -13,7 +13,7 @@
     </div>
     <div id="bms-test-status-badge" class="bms-status-badge {{ st.css_class if st else 'status-idle' }}">
       <span class="status-dot"></span>
-      <span id="bms-status-text">{{ st.label if st else '⚪ Prêt · Aucun test en cours' }}</span>
+      <span id="bms-status-text">{{ st.label if st else 'Prêt · Aucun test en cours' }}</span>
     </div>
   </div>
   {% if not last %}
@@ -115,7 +115,7 @@
 
   <h3 style="margin-top:1rem">Orientation retenue</h3>
   {% if orientation %}
-    <div class="alert ok"><span class="icon">📋</span><div>
+    <div class="alert ok"><span class="icon">{{ ui.icon('file-text') }}</span><div>
       <strong>{{ decision_options[orientation.choice].label }}</strong>
       {{ orientation.at|replace('T', ' ') }} · {{ orientation.decidedBy }}
       {% if orientation.choice != orientation.recommended %}

@@ -24,10 +24,10 @@
     {% endfor %}
   </ol>
   {% if t.state == 'REFUSED' %}
-    <div class="alert bad" style="margin-top:12px"><span class="icon">⛔</span><div><strong>Réception refusée par {{ t.toName }}</strong>
+    <div class="alert bad" style="margin-top:12px"><span class="icon">{{ ui.icon('x') }}</span><div><strong>Réception refusée par {{ t.toName }}</strong>
       {{ t.refusedAt|replace('T', ' ') }} : {{ t.refusalReason }}. La batterie reste sous la garde de {{ t.carrierName }}.</div></div>
   {% elif t.state == 'CANCELLED' %}
-    <div class="alert warn" style="margin-top:12px"><span class="icon">✖️</span><div><strong>Ordre annulé</strong>
+    <div class="alert warn" style="margin-top:12px"><span class="icon">{{ ui.icon('x') }}</span><div><strong>Ordre annulé</strong>
       {{ t.cancelledAt|replace('T', ' ') }} : {{ t.cancelReason }}</div></div>
   {% endif %}
 </div>
@@ -57,7 +57,7 @@
         </div>
         <label for="instructions">Consignes au transporteur</label>
         <input id="instructions" name="instructions" value="{{ t.instructions or '' }}" placeholder="ex. accès par la cour arrière, chariot élévateur sur place">
-        <button class="btn accent block" style="margin-top:12px" type="submit">🚚 {{ 'Replanifier' if t.state == 'SCHEDULED' else 'Affecter et notifier' }}</button>
+        <button class="btn accent block" style="margin-top:12px" type="submit">{{ ui.icon('truck') }} {{ 'Replanifier' if t.state == 'SCHEDULED' else 'Affecter et notifier' }}</button>
       </form>
       <details style="margin-top:12px"><summary class="small">Annuler l'ordre</summary>
         <form method="post" action="{{ url_for('transfer_cancel', order_uid=t.uid) }}">
@@ -104,15 +104,15 @@
               <span>{{ label }}{% if key == 'packaging' %} : <strong>{{ t.adrPacking }}</strong>{% endif %}</span></label>
           {% endfor %}
         </div>
-        <button class="btn accent block" style="margin-top:10px" type="submit">✍️ Confirmer l'enlèvement</button>
+        <button class="btn accent block" style="margin-top:10px" type="submit">{{ ui.icon('file-text') }} Confirmer l'enlèvement</button>
       </form>
     </div>
     {% elif user.role == 'transporteur' and t.state == 'PICKED_UP' %}
-    <div class="card"><div class="alert info"><span class="icon">🚚</span><div><strong>Batterie sous votre garde</strong>
+    <div class="card"><div class="alert info"><span class="icon">{{ ui.icon('truck') }}</span><div><strong>Batterie sous votre garde</strong>
       À livrer à {{ t.toName }}{% if doc.parties.destination.address %}, {{ doc.parties.destination.address }}{% endif %}.
       Le centre vérifiera le scellé {{ t.sealNumber }}.</div></div></div>
     {% elif user.role == 'centre_tri' and t.state == 'PICKED_UP' and t.toUid == user.actor_uid %}
-    <div class="card"><a class="btn accent block" href="{{ url_for('tri_battery', battery_id=t.batteryId) }}">📦 Réceptionner la batterie</a></div>
+    <div class="card"><a class="btn accent block" href="{{ url_for('tri_battery', battery_id=t.batteryId) }}">{{ ui.icon('package') }} Réceptionner la batterie</a></div>
     {% endif %}
 
     {# ---------- Conformité ---------- #}
@@ -120,7 +120,7 @@
     <div class="card">
       <h2>Conformité du transport</h2>
       {% if t.damageClass != 'standard' %}
-        <div class="alert bad" style="margin-bottom:12px"><span class="icon">⚠️</span><div><strong>{{ adr.label }}</strong>
+        <div class="alert bad" style="margin-bottom:12px"><span class="icon">{{ ui.icon('alert') }}</span><div><strong>{{ adr.label }}</strong>
           Emballage et transporteur spécifiques ({{ dg.specialProvision }}).</div></div>
       {% endif %}
       <dl class="kv">
@@ -146,9 +146,9 @@
     <div class="card">
       <h2>Documents</h2>
       <div class="grid" style="gap:8px">
-        <a class="btn ghost block" href="{{ url_for('transfer_print', order_uid=t.uid, doc_type='ordre') }}" target="_blank">📄 Ordre de transfert</a>
-        <a class="btn ghost block" href="{{ url_for('transfer_print', order_uid=t.uid, doc_type='etiquette') }}" target="_blank">🏷️ Étiquette QR du colis</a>
-        <a class="btn ghost block" href="{{ url_for('transfer_print', order_uid=t.uid, doc_type='manifeste') }}" target="_blank">📋 Manifeste et preuve de dépôt</a>
+        <a class="btn ghost block" href="{{ url_for('transfer_print', order_uid=t.uid, doc_type='ordre') }}" target="_blank">{{ ui.icon('file-text') }} Ordre de transfert</a>
+        <a class="btn ghost block" href="{{ url_for('transfer_print', order_uid=t.uid, doc_type='etiquette') }}" target="_blank">{{ ui.icon('camera') }} Étiquette QR du colis</a>
+        <a class="btn ghost block" href="{{ url_for('transfer_print', order_uid=t.uid, doc_type='manifeste') }}" target="_blank">{{ ui.icon('file-text') }} Manifeste et preuve de dépôt</a>
         <a class="btn ghost block" href="{{ url_for('api_transfer', order_uid=t.uid, download=1) }}">{ } Manifeste JSON</a>
       </div>
       <p class="small muted" style="margin:.6rem 0 0">Documents générés depuis le graphe, à imprimer ou enregistrer en PDF.</p>
@@ -166,10 +166,10 @@
         <dt>Preuve de dépôt</dt><dd>{{ c.receiptCode or '—' }}</dd>
       </dl>
       {% if doc.integrity.valid %}
-        <div class="alert ok" style="margin-top:12px"><span class="icon">🔒</span><div><strong>Chaîne de preuves intacte</strong>
+        <div class="alert ok" style="margin-top:12px"><span class="icon">{{ ui.icon('shield') }}</span><div><strong>Chaîne de preuves intacte</strong>
           {{ doc.steps|length }} étape(s) signée(s), empreintes SHA-256 chaînées.</div></div>
       {% else %}
-        <div class="alert bad" style="margin-top:12px"><span class="icon">⛔</span><div><strong>Chaîne de preuves altérée</strong>
+        <div class="alert bad" style="margin-top:12px"><span class="icon">{{ ui.icon('alert') }}</span><div><strong>Chaîne de preuves altérée</strong>
           à partir de l'étape {{ doc.integrity.brokenAtStep }}.</div></div>
       {% endif %}
     </div>

@@ -1,11 +1,12 @@
 {% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
 {% block title %}Tableau de bord Administrateur · Battery Passport{% endblock %}
 
 {% block hero %}
 <div class="login-hero admin-hero">
-  <div class="small" style="letter-spacing:.2em;opacity:.85">MODE ADMINISTRATEUR GLOBAL</div>
+  <div class="small" style="letter-spacing:.15em;opacity:.85">MODE ADMINISTRATEUR GLOBAL</div>
   <h1>Supervision des Comptes & Gestion Directe du Parc</h1>
-  <p style="opacity:.9;margin:0">Pilotez les comptes acteurs et gérez les statuts et casses de batteries directement en un clic.</p>
+  <p style="opacity:.85;margin:0">Supervision des acteurs de la filière et gestion directe des statuts et incidents du parc de batteries.</p>
 </div>
 {% endblock %}
 
@@ -14,10 +15,10 @@
 <!-- Navigation Principale par Onglets -->
 <div class="admin-tabs">
   <button type="button" class="admin-tab-btn active" id="tab-btn-comptes" onclick="switchMainTab('comptes')">
-    👥 Comptes & Acteurs ({{ accounts_list|length }})
+    {{ ui.icon('users') }} Comptes & Acteurs ({{ accounts_list|length }})
   </button>
   <button type="button" class="admin-tab-btn" id="tab-btn-batteries" onclick="switchMainTab('batteries')">
-    🔋 Gestion du Parc de Batteries ({{ batteries|length }})
+    {{ ui.icon('battery') }} Gestion du Parc de Batteries ({{ batteries|length }})
   </button>
 </div>
 
@@ -30,7 +31,7 @@
   <div class="card" style="margin-bottom:16px">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
       <div>
-        <h2 style="margin:0">👥 Répertoire des Comptes Utilisateurs</h2>
+        <h2 style="margin:0">Répertoire des Comptes Utilisateurs</h2>
         <p class="muted small" style="margin:4px 0 0">
           Sélectionnez un acteur ou commutez sur sa session sans mot de passe pour tester son interface.
         </p>
@@ -46,7 +47,7 @@
         
         <!-- Recherche textuelle -->
         <div class="search-box">
-          <span class="search-icon">🔍</span>
+          <span class="search-icon">{{ ui.icon('search') }}</span>
           <input type="text" id="account-search-input"
                  placeholder="Rechercher par nom, @identifiant, ID acteur, batterie..."
                  oninput="filterAccounts()">
@@ -55,7 +56,7 @@
         <!-- Menu déroulant dynamique par critères & valeurs -->
         <details class="filter-dropdown-details" id="details-account-filter">
           <summary class="btn-filter-trigger" id="btn-trigger-account-filter">
-            <span>⚡ Filtrer par...</span> <span class="arrow">▾</span>
+            <span>{{ ui.icon('filter') }} Filtrer par...</span> <span class="arrow">▾</span>
           </summary>
 
           <div class="filter-popover-menu" id="popover-account">
@@ -63,11 +64,11 @@
             <div id="account-crit-step">
               <div class="filter-popover-title">Choisir un critère :</div>
               <div class="filter-option" onclick="openAccountCritValues('role')">
-                <span><span class="f-icon">👤</span> Type de compte / Rôle</span>
+                <span>{{ ui.icon('user') }} Type de compte / Rôle</span>
                 <span class="arrow">&rarr;</span>
               </div>
               <div class="filter-option" onclick="openAccountCritValues('battery')">
-                <span><span class="f-icon">🔋</span> Batterie détenue</span>
+                <span>{{ ui.icon('battery') }} Batterie détenue</span>
                 <span class="arrow">&rarr;</span>
               </div>
             </div>
@@ -79,19 +80,19 @@
               </div>
               <div class="filter-popover-title">Sélectionner un rôle :</div>
               <div class="filter-val-item" onclick="applyAccountFilterCriteria('role', 'garagiste', 'Garagiste')">
-                🚗 Garagiste (Atelier)
+                Garagiste (Atelier)
               </div>
               <div class="filter-val-item" onclick="applyAccountFilterCriteria('role', 'proprietaire', 'Propriétaire')">
-                🏢 Propriétaire (OEM / Flotte)
+                Propriétaire (OEM / Flotte)
               </div>
               <div class="filter-val-item" onclick="applyAccountFilterCriteria('role', 'centre_tri', 'Centre de tri')">
-                ♻️ Centre de tri (Recycleur)
+                Centre de tri (Recycleur)
               </div>
               <div class="filter-val-item" onclick="applyAccountFilterCriteria('role', 'transporteur', 'Transporteur')">
-                🚚 Transporteur (Logistique ADR)
+                Transporteur (Logistique ADR)
               </div>
               <div class="filter-val-item" onclick="applyAccountFilterCriteria('role', 'admin', 'Administrateur')">
-                👑 Administrateur
+                Administrateur
               </div>
             </div>
 
@@ -103,7 +104,7 @@
               <div class="filter-popover-title">Sélectionner une batterie :</div>
               {% for b in batteries %}
                 <div class="filter-val-item" onclick="applyAccountFilterCriteria('battery', '{{ b.batteryId }}', '{{ b.batteryId }}')">
-                  🔋 <strong>{{ b.batteryId }}</strong> <span class="small muted" style="margin-left:6px">({{ b.location or 'Garage' }})</span>
+                  <strong>{{ b.batteryId }}</strong> <span class="small muted" style="margin-left:6px">({{ b.location or 'Garage' }})</span>
                 </div>
               {% endfor %}
             </div>
@@ -121,21 +122,20 @@
       </div>
     </div>
 
-    <!-- Éléments cachés pour compatibilité de tests -->
+    <!-- Fallbacks masqués pour compatibilité existante -->
     <select id="account-role-filter" style="display:none"><option value=""></option></select>
     <select id="account-battery-filter" style="display:none"><option value=""></option></select>
 
-    <!-- Tableau aligné des comptes -->
+    <!-- TABLEAU ALIGNÉ DES COMPTES -->
     <div class="admin-table-container">
       <table class="admin-table" id="accounts-table">
         <thead>
           <tr>
-            <th style="width:130px">Identifiant</th>
-            <th>Nom du compte / Organisation</th>
-            <th style="width:160px">Rôle / Profil</th>
-            <th style="width:140px">ID Acteur</th>
-            <th>Batteries détenues / associées</th>
-            <th style="width:170px;text-align:right">Action</th>
+            <th style="width:26%">Utilisateur / Organisation</th>
+            <th style="width:16%">Rôle Système</th>
+            <th style="width:18%">Identifiant Réseau</th>
+            <th style="width:24%">Batteries Détenues</th>
+            <th style="width:16%;text-align:right">Action Directe</th>
           </tr>
         </thead>
         <tbody id="accounts-tbody">
@@ -144,48 +144,84 @@
               data-name="{{ a.display|lower }}"
               data-username="{{ a.username|lower }}"
               data-role="{{ a.role }}"
-              data-actor="{{ a.actor_uid|lower }}"
-              data-batteries="{{ a.held_batteries|join(' ')|lower }}">
+              data-actor="{{ (a.actorId or '')|lower }}"
+              data-batteries="{{ a.batteries|join(' ')|lower }}">
+            
+            <!-- Utilisateur & ID de connexion -->
             <td>
-              <code style="font-weight:700;color:var(--navy);font-size:.9rem">@{{ a.username }}</code>
+              <div style="font-weight:600;color:var(--ink)">{{ a.display }}</div>
+              <div class="small muted">
+                <code>@{{ a.username }}</code>
+                {% if a.username == user.username %}
+                  <span class="badge st-APPROVED" style="font-size:.7rem;margin-left:4px">Actif</span>
+                {% endif %}
+              </div>
             </td>
+
+            <!-- Rôle avec badge -->
             <td>
-              <strong style="color:var(--navy);font-size:.95rem">{{ a.display }}</strong>
-              {% if a.operator_uid %}
-                <div class="small muted">Opérateur : <code>{{ a.operator_uid }}</code></div>
+              {% if a.role == 'admin' %}
+                <span class="badge" style="background:#fef3c7;color:#92400e;border-color:#fde68a">
+                  Administrateur
+                </span>
+              {% elif a.role == 'proprietaire' %}
+                <span class="badge st-Original">
+                  Propriétaire
+                </span>
+              {% elif a.role == 'garagiste' %}
+                <span class="badge" style="background:#f1f5f9;color:#334155;border-color:#cbd5e1">
+                  Garagiste
+                </span>
+              {% elif a.role == 'centre_tri' %}
+                <span class="badge st-APPROVED">
+                  Centre de tri
+                </span>
+              {% elif a.role == 'transporteur' %}
+                <span class="badge st-SCHEDULED">
+                  Transporteur
+                </span>
+              {% else %}
+                <span class="badge st-Original">{{ role_label.get(a.role, a.role) }}</span>
               {% endif %}
             </td>
+
+            <!-- Identifiant Nœud / Graphe -->
             <td>
-              <span class="badge" style="background:var(--card-subtle);color:var(--ink);font-weight:700;border:1px solid var(--line)">
-                {{ a.role_label }}
-              </span>
+              {% if a.actorId %}
+                <code class="small" style="background:var(--card-subtle);padding:2px 6px;border-radius:4px;color:var(--ink)">{{ a.actorId }}</code>
+              {% else %}
+                <span class="muted small">—</span>
+              {% endif %}
             </td>
+
+            <!-- Batteries rattachées -->
             <td>
-              <code style="font-size:.85rem;color:var(--muted)">{{ a.actor_uid or '—' }}</code>
-            </td>
-            <td>
-              {% if a.held_batteries %}
-                <div style="display:flex;gap:5px;flex-wrap:wrap">
-                  {% for bid in a.held_batteries %}
-                    <span class="admin-pill-btn" onclick="applyAccountFilterCriteria('battery', '{{ bid }}', '{{ bid }}')" title="Filtrer sur {{ bid }}">
-                      🔋 {{ bid }}
-                    </span>
+              {% if a.batteries %}
+                <div style="display:flex;gap:4px;flex-wrap:wrap">
+                  {% for bid in a.batteries %}
+                    <a href="{{ url_for('scan', code=bid) }}" class="badge st-Original" style="font-family:ui-monospace,monospace;font-size:.75rem">
+                      {{ bid }}
+                    </a>
                   {% endfor %}
                 </div>
               {% else %}
-                <span class="small muted">—</span>
+                <span class="muted small">Aucune</span>
               {% endif %}
             </td>
+
+            <!-- Bouton de commutation -->
             <td style="text-align:right">
-              {% if a.username != 'admin' %}
-                <a class="btn small" style="padding:.35rem .75rem;font-size:.85rem;white-space:nowrap"
-                   href="{{ url_for('admin_switch', target_user=a.username) }}">
-                  ⚡ Se connecter &rarr;
+              {% if a.username != user.username %}
+                <a class="btn small" style="min-height:30px;padding:3px 10px;font-size:.8rem"
+                   href="{{ url_for('admin_switch', target_user=a.username) }}"
+                   title="Basculer instantanément sur {{ a.display }}">
+                  Se connecter &rarr;
                 </a>
               {% else %}
-                <span class="badge" style="background:#fef3c7;color:#92400e;font-size:.75rem">Session active</span>
+                <span class="small muted" style="font-style:italic">Votre session</span>
               {% endif %}
             </td>
+
           </tr>
           {% endfor %}
         </tbody>
@@ -193,7 +229,7 @@
     </div>
 
     <div id="no-accounts-msg" class="muted small" style="display:none;text-align:center;padding:24px">
-      Aucun compte ne correspond aux filtres sélectionnés.
+      Aucun compte utilisateur ne correspond à vos critères de recherche.
     </div>
 
   </div>
@@ -202,14 +238,14 @@
 
 
 <!-- ========================================================================= -->
-<!-- ONGLET 2 : GESTION DES BATTERIES (4 ONGLETS + FILTRE MODERNE)             -->
+<!-- ONGLET 2 : GESTION DU PARC DE BATTERIES (TABLEAU ALIGNÉ + 4 SOUS-ONGLETS)  -->
 <!-- ========================================================================= -->
 <div id="tab-pane-batteries" class="admin-tab-pane">
 
-  <div class="card">
+  <div class="card" style="margin-bottom:16px">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
       <div>
-        <h2 style="margin:0">🔋 Gestion du Parc de Batteries</h2>
+        <h2 style="margin:0">Gestion du Parc de Batteries</h2>
         <p class="muted small" style="margin:4px 0 0">
           Modifiez les statuts et déclarez les casses directement sur les batteries sans vous connecter aux comptes tiers.
         </p>
@@ -222,19 +258,19 @@
     <!-- 4 SOUS-ONGLETS DE CYCLE DE VIE DES BATTERIES -->
     <div class="battery-subtabs" style="margin-top:16px">
       <button type="button" class="battery-subtab-btn active" id="subtab-btn-all" onclick="switchBatteryFilterTab('all')">
-        📋 Toutes les batteries <span class="tab-count">{{ batteries|length }}</span>
+        Toutes les batteries <span class="tab-count">{{ batteries|length }}</span>
       </button>
       <button type="button" class="battery-subtab-btn" id="subtab-btn-healthy" onclick="switchBatteryFilterTab('healthy')">
-        🟢 1. En forme <span class="tab-count">{{ count_healthy }}</span>
+        1. En forme <span class="tab-count">{{ count_healthy }}</span>
       </button>
       <button type="button" class="battery-subtab-btn" id="subtab-btn-damaged" onclick="switchBatteryFilterTab('damaged')">
-        ⚠️ 2. Casse / Avarie déclarée <span class="tab-count">{{ count_damaged }}</span>
+        2. Casse / Avarie déclarée <span class="tab-count">{{ count_damaged }}</span>
       </button>
       <button type="button" class="battery-subtab-btn" id="subtab-btn-transit" onclick="switchBatteryFilterTab('transit')">
-        🚚 3. En transit de transport <span class="tab-count">{{ count_transit }}</span>
+        3. En transit de transport <span class="tab-count">{{ count_transit }}</span>
       </button>
       <button type="button" class="battery-subtab-btn" id="subtab-btn-tri" onclick="switchBatteryFilterTab('tri')">
-        🏭 4. Dans les centres de tri <span class="tab-count">{{ count_tri }}</span>
+        4. Dans les centres de tri <span class="tab-count">{{ count_tri }}</span>
       </button>
     </div>
 
@@ -244,7 +280,7 @@
         
         <!-- Recherche textuelle -->
         <div class="search-box">
-          <span class="search-icon">🔍</span>
+          <span class="search-icon">{{ ui.icon('search') }}</span>
           <input type="text" id="battery-search-input"
                  placeholder="Rechercher une batterie : ID (ex. BAT-002), modèle, statut, lieu..."
                  oninput="filterBatteriesTable()">
@@ -253,7 +289,7 @@
         <!-- Menu déroulant dynamique par critères & valeurs -->
         <details class="filter-dropdown-details" id="details-battery-filter">
           <summary class="btn-filter-trigger" id="btn-trigger-battery-filter">
-            <span>⚡ Filtrer par...</span> <span class="arrow">▾</span>
+            <span>{{ ui.icon('filter') }} Filtrer par...</span> <span class="arrow">▾</span>
           </summary>
 
           <div class="filter-popover-menu" id="popover-battery">
@@ -261,15 +297,15 @@
             <div id="battery-crit-step">
               <div class="filter-popover-title">Choisir un critère :</div>
               <div class="filter-option" onclick="openBatteryCritValues('status')">
-                <span><span class="f-icon">🏷️</span> Statut réglementaire</span>
+                <span>{{ ui.icon('file-text') }} Statut réglementaire</span>
                 <span class="arrow">&rarr;</span>
               </div>
               <div class="filter-option" onclick="openBatteryCritValues('loc')">
-                <span><span class="f-icon">📍</span> Localisation</span>
+                <span>{{ ui.icon('pin') }} Localisation</span>
                 <span class="arrow">&rarr;</span>
               </div>
               <div class="filter-option" onclick="openBatteryCritValues('health')">
-                <span><span class="f-icon">⚡</span> État de santé SoH</span>
+                <span>{{ ui.icon('zap') }} État de santé SoH</span>
                 <span class="arrow">&rarr;</span>
               </div>
             </div>
@@ -294,13 +330,13 @@
               </div>
               <div class="filter-popover-title">Sélectionner un lieu :</div>
               <div class="filter-val-item" onclick="applyBatteryFilterCriteria('loc', 'garage', 'Garage Hill Valley')">
-                📍 Garage Hill Valley
+                Garage Hill Valley
               </div>
               <div class="filter-val-item" onclick="applyBatteryFilterCriteria('loc', 'nanterre', 'Centre de tri Recyclo Nanterre')">
-                📍 Centre de tri Recyclo Nanterre
+                Centre de tri Recyclo Nanterre
               </div>
               <div class="filter-val-item" onclick="applyBatteryFilterCriteria('loc', 'lyon', 'Centre de tri Rhône Batteries')">
-                📍 Centre de tri Rhône Batteries
+                Centre de tri Rhône Batteries
               </div>
             </div>
 
@@ -311,13 +347,13 @@
               </div>
               <div class="filter-popover-title">Plage de santé SoH :</div>
               <div class="filter-val-item" onclick="applyBatteryFilterCriteria('health', 'high', 'SoH ≥ 80 % (Saine)')">
-                🟢 SoH ≥ 80 % (Saine)
+                SoH ≥ 80 % (Saine)
               </div>
               <div class="filter-val-item" onclick="applyBatteryFilterCriteria('health', 'mid', '60 % ≤ SoH < 80 % (Usée)')">
-                🟡 60 % ≤ SoH < 80 % (Usée)
+                60 % ≤ SoH < 80 % (Usée)
               </div>
               <div class="filter-val-item" onclick="applyBatteryFilterCriteria('health', 'low', 'SoH < 60 % (Critique)')">
-                🔴 SoH < 60 % (Critique)
+                SoH < 60 % (Critique)
               </div>
             </div>
           </div>
@@ -334,47 +370,44 @@
       </div>
     </div>
 
-    <!-- Élément caché pour compatibilité de tests -->
-    <select id="battery-status-filter" style="display:none"><option value=""></option></select>
-
-    <!-- TABLEAU ALIGNÉ DES BATTERIES -->
+    <!-- TABLEAU ALIGNÉ DES BATTERIES DU PARC -->
     <div class="admin-table-container">
       <table class="admin-table" id="batteries-table">
         <thead>
           <tr>
-            <th style="width:130px">ID Batterie</th>
-            <th>Modèle & Chimie</th>
-            <th style="width:120px">Statut Actuel</th>
-            <th style="width:120px">Santé (SoH)</th>
-            <th>Localisation</th>
-            <th style="width:160px">État & Logistique</th>
-            <th style="width:230px">Modifier Statut</th>
-            <th style="width:130px">Casse / Avarie</th>
-            <th style="width:180px;text-align:right">Vues Métiers</th>
+            <th style="width:20%">Batterie & Modèle</th>
+            <th style="width:12%">Statut Actuel</th>
+            <th style="width:12%">Santé SoH</th>
+            <th style="width:16%">Localisation</th>
+            <th style="width:15%">Cycle de Vie</th>
+            <th style="width:13%">Changement Direct</th>
+            <th style="width:12%">Incident</th>
+            <th style="width:10%;text-align:right">Vues Métier</th>
           </tr>
         </thead>
         <tbody id="batteries-tbody">
           {% for b in batteries %}
           <tr class="battery-row"
-              data-bid="{{ b.batteryId|lower }}"
+              data-id="{{ b.batteryId|lower }}"
               data-model="{{ (b.model or '')|lower }}"
               data-status="{{ b.status }}"
-              data-soh="{{ b.soh }}"
-              data-loc="{{ (b.location or '')|lower }}"
-              data-healthy="{{ '1' if b.is_healthy else '0' }}"
+              data-soh="{{ b.soh or 0 }}"
+              data-location="{{ (b.location or '')|lower }}"
               data-damaged="{{ '1' if b.is_damaged else '0' }}"
               data-transit="{{ '1' if b.is_transit else '0' }}"
-              data-tri="{{ '1' if b.is_tri else '0' }}">
+              data-tri="{{ '1' if b.is_tri else '0' }}"
+              data-healthy="{{ '1' if (not b.is_damaged and not b.is_transit and not b.is_tri and (b.soh or 0) >= 75) else '0' }}">
 
-            <!-- ID Batterie -->
+            <!-- ID Batterie & Modèle -->
             <td>
-              <strong style="font-size:1rem;color:var(--navy)">{{ b.batteryId }}</strong>
-            </td>
-
-            <!-- Modèle & Chimie -->
-            <td>
-              <div>{{ b.model or 'FluxCap 85 kWh' }}</div>
-              <span class="chip" style="font-size:.7rem;padding:.1rem .4rem">{{ b.chemistry }}</span>
+              <div style="font-weight:600">
+                <a href="{{ url_for('scan', code=b.batteryId) }}" style="color:var(--accent)">
+                  {{ b.batteryId }}
+                </a>
+              </div>
+              <div class="small muted">
+                {{ b.model or 'Modèle non spécifié' }}
+              </div>
             </td>
 
             <!-- Statut Actuel -->
@@ -384,7 +417,7 @@
 
             <!-- SoH / Santé -->
             <td>
-              <div style="font-weight:700;color:var(--navy)">{{ b.soh }} %</div>
+              <div style="font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)">{{ b.soh }} %</div>
               <div class="gauge {{ 'low' if b.soh < 60 else ('mid' if b.soh < 80 else '') }}" style="width:80px;margin-top:2px">
                 <span style="width:{{ b.soh }}%"></span>
               </div>
@@ -392,21 +425,21 @@
 
             <!-- Localisation -->
             <td class="small">
-              📍 {{ b.location or 'Non assigné' }}
+              {{ b.location or 'Non assigné' }}
             </td>
 
             <!-- État & Logistique -->
             <td>
               {% if b.is_transit %}
-                <span class="badge st-SCHEDULED" style="font-size:.75rem">🚚 En transit ADR</span>
+                <span class="badge st-SCHEDULED" style="font-size:.75rem">En transit ADR</span>
                 {% if b.transfer %}<div class="small muted">Ordre : {{ b.transfer.uid }}</div>{% endif %}
               {% elif b.is_tri %}
-                <span class="badge st-APPROVED" style="font-size:.75rem">🏭 Centre de tri</span>
+                <span class="badge st-APPROVED" style="font-size:.75rem">Centre de tri</span>
               {% elif b.is_damaged %}
-                <span class="badge st-REJECTED" style="font-size:.75rem">⚠️ Avarie / Casse</span>
+                <span class="badge st-REJECTED" style="font-size:.75rem">Avarie / Casse</span>
                 {% if b.alerts_count %}<div class="small muted" style="color:#b91c1c">{{ b.alerts_count }} module(s) hors seuil</div>{% endif %}
               {% else %}
-                <span class="badge st-Original" style="font-size:.75rem">🟢 En forme</span>
+                <span class="badge st-Original" style="font-size:.75rem">En forme</span>
               {% endif %}
             </td>
 
@@ -431,28 +464,28 @@
               <button type="button" class="btn danger small" style="min-height:32px;padding:3px 8px;font-size:.8rem;white-space:nowrap"
                       onclick="document.getElementById('modal-incident-{{ b.batteryId }}').showModal()"
                       title="Déclarer une casse sur {{ b.batteryId }}">
-                ⚡ Casse
+                Casse
               </button>
             </td>
 
             <!-- Vues Métiers -->
             <td style="text-align:right">
               <div style="display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap">
-                <a class="btn ghost small" style="padding:.2rem .4rem;min-height:unset;font-size:.75rem"
+                <a class="btn ghost small" style="padding:.2rem .5rem;min-height:unset;font-size:.75rem"
                    href="{{ url_for('public_battery', battery_id=b.batteryId) }}" target="_blank" title="Vue Publique Annexe XIII">
-                  🌐 Public
+                  Public
                 </a>
-                <a class="btn ghost small" style="padding:.2rem .4rem;min-height:unset;font-size:.75rem"
+                <a class="btn ghost small" style="padding:.2rem .5rem;min-height:unset;font-size:.75rem"
                    href="{{ url_for('admin_switch', target_user='garagiste', next=url_for('garage_battery', battery_id=b.batteryId)) }}" title="Garage">
-                  🚗
+                  Garage
                 </a>
-                <a class="btn ghost small" style="padding:.2rem .4rem;min-height:unset;font-size:.75rem"
+                <a class="btn ghost small" style="padding:.2rem .5rem;min-height:unset;font-size:.75rem"
                    href="{{ url_for('admin_switch', target_user='proprietaire', next=url_for('owner_battery', battery_id=b.batteryId)) }}" title="Propriétaire">
-                  🏢
+                  Propriétaire
                 </a>
-                <a class="btn ghost small" style="padding:.2rem .4rem;min-height:unset;font-size:.75rem"
+                <a class="btn ghost small" style="padding:.2rem .5rem;min-height:unset;font-size:.75rem"
                    href="{{ url_for('admin_switch', target_user='centretri', next=url_for('tri_battery', battery_id=b.batteryId)) }}" title="Tri">
-                  ♻️
+                  Tri
                 </a>
               </div>
             </td>
@@ -473,33 +506,33 @@
 
 
 <!-- ========================================================================= -->
-<!-- DIALOGUES MODAUX POUR LA DÉCLARATION DIRECTE DE CASSE                    -->
+<!-- MODALES DÉCLARATION CASSE / INCIDENT DIRECTE                             -->
 <!-- ========================================================================= -->
 {% for b in batteries %}
 <dialog id="modal-incident-{{ b.batteryId }}" class="doc-modal" onclick="if (event.target === this) this.close()">
-  <div class="modal-header" style="background:#991b1b;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center">
+  <div class="modal-header" style="background:var(--topbar-bg);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center">
     <div>
-      <span class="chip" style="background:rgba(255,255,255,0.2);color:#fff;font-size:.75rem;margin-bottom:4px">
+      <span class="chip" style="background:rgba(255,255,255,0.15);color:#fff;font-size:.75rem;margin-bottom:4px">
         Intervention Administrative Directe
       </span>
-      <h3 style="margin:2px 0 0;font-size:1.15rem;color:#fff">
-        🚨 Déclaration de Casse / Avarie · {{ b.batteryId }}
+      <h3 style="margin:2px 0 0;font-size:1.1rem;color:#fff">
+        Déclaration de Casse / Avarie · {{ b.batteryId }}
       </h3>
     </div>
-    <button type="button" class="doc-btn-close" onclick="document.getElementById('modal-incident-{{ b.batteryId }}').close()" style="background:none;border:none;color:#fff;font-size:1.4rem;cursor:pointer">
+    <button type="button" class="doc-btn-close" onclick="document.getElementById('modal-incident-{{ b.batteryId }}').close()" style="background:none;border:none;color:#fff;font-size:1.2rem;cursor:pointer">
       ✕
     </button>
   </div>
 
   <div class="modal-body" style="padding:18px">
-    <div style="background:#fff5f5;border:1px solid #fecaca;padding:10px 14px;border-radius:8px;margin-bottom:14px">
-      <strong>Batterie concernée :</strong> {{ b.batteryId }} ({{ b.model }}) · Statut actuel : <strong>{{ b.status }}</strong> · Localisation : 📍 {{ b.location }}
+    <div style="background:var(--card-subtle);border:1px solid var(--line);padding:10px 14px;border-radius:8px;margin-bottom:14px">
+      <strong>Batterie concernée :</strong> {{ b.batteryId }} ({{ b.model }}) · Statut actuel : <strong>{{ b.status }}</strong> · Localisation : {{ b.location }}
     </div>
 
     <form method="post" action="{{ url_for('admin_battery_incident', battery_id=b.batteryId) }}">
       
       <div style="margin-bottom:12px">
-        <label style="font-weight:700;display:block;margin-bottom:4px;font-size:.9rem">Type de défaut constaté :</label>
+        <label style="font-weight:600;display:block;margin-bottom:4px;font-size:.88rem">Type de défaut constaté :</label>
         <select name="fault_type" class="admin-select" style="width:100%" required>
           {% for ft in fault_types %}
             <option value="{{ ft }}">{{ ft }}</option>
@@ -508,21 +541,21 @@
       </div>
 
       <div style="margin-bottom:12px">
-        <label style="font-weight:700;display:block;margin-bottom:4px;font-size:.9rem">Description / Rapport de casse :</label>
+        <label style="font-weight:600;display:block;margin-bottom:4px;font-size:.88rem">Description / Rapport de casse :</label>
         <textarea name="comment" rows="2" class="admin-search-input" style="width:100%;height:auto"
                   placeholder="ex. Module 3 perforé lors d'une manutention, non réparable sur site, risque court-circuit." required></textarea>
       </div>
 
       <div style="margin-bottom:12px">
-        <label style="font-weight:700;display:block;margin-bottom:4px;font-size:.9rem">Mode de traitement :</label>
+        <label style="font-weight:600;display:block;margin-bottom:4px;font-size:.88rem">Mode de traitement :</label>
         <select name="mode" class="admin-select" style="width:100%">
-          <option value="direct_waste">🔴 Immédiat : Passage direct en « Waste » & Ordre de transfert automatique</option>
-          <option value="request_waste">🟡 Signalement standard : Création d'une demande pour arbitrage propriétaire</option>
+          <option value="direct_waste">Immédiat : Passage direct en « Waste » & Ordre de transfert automatique</option>
+          <option value="request_waste">Signalement standard : Création d'une demande pour arbitrage propriétaire</option>
         </select>
       </div>
 
       <div style="margin-bottom:12px">
-        <label style="font-weight:700;display:block;margin-bottom:4px;font-size:.9rem">Centre de tri de destination :</label>
+        <label style="font-weight:600;display:block;margin-bottom:4px;font-size:.88rem">Centre de tri de destination :</label>
         <select name="destination" class="admin-select" style="width:100%">
           {% for d in destinations %}
             <option value="{{ d.uid }}">{{ d.name }} ({{ d.city }}) {% if d.agreed %}★ Agréé{% endif %}</option>
@@ -531,7 +564,7 @@
       </div>
 
       <div style="margin-bottom:16px;background:var(--bg);padding:10px 14px;border-radius:8px;border:1px solid var(--line)">
-        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:.9rem">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:.88rem">
           <input type="checkbox" name="auto_logistics" value="1" checked>
           <strong>Planifier automatiquement la collecte logistique (Transporteur ADR)</strong>
         </label>
@@ -542,7 +575,7 @@
           Annuler
         </button>
         <button type="submit" class="btn danger" style="padding:.5rem 1.2rem">
-          🚨 Enregistrer la déclaration de casse
+          Enregistrer la déclaration de casse
         </button>
       </div>
 
@@ -558,7 +591,7 @@
 <div class="card" style="margin-top:20px;border:1px dashed var(--line);background:var(--card-subtle)">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
     <div>
-      <h3 style="margin:0;font-size:1rem;color:var(--navy)">⚙️ Démonstration & Données de test</h3>
+      <h3 style="margin:0;font-size:1rem;color:var(--ink)">Démonstration & Données de test</h3>
       <p class="muted small" style="margin:2px 0 0">
         Réinitialisez l'ensemble de la base graphe à son état initial pour une nouvelle démonstration.
       </p>
@@ -566,7 +599,7 @@
     <form method="post" action="{{ url_for('admin_reset') }}"
           onsubmit="return confirm('Réinitialiser toutes les données de démo ? Cette action remet à zéro l\'état des batteries, transferts et notifications.')">
       <button class="btn danger small" type="submit">
-        🔄 Réinitialiser les données de démo
+        Réinitialiser les données de démo
       </button>
     </form>
   </div>
@@ -574,79 +607,61 @@
 
 {% endblock %}
 
-
 {% block scripts %}
 <script>
-// --- Navigation principale (Comptes vs Batteries) ---
-function switchMainTab(tabName) {
-  document.querySelectorAll('.admin-tab-btn').forEach(btn => btn.classList.remove('active'));
-  document.querySelectorAll('.admin-tab-pane').forEach(pane => pane.classList.remove('active'));
+// ============================================================================
+// COMMUTATION ONGLETS PRINCIPAUX : COMPTES VS PARC BATTERIES
+// ============================================================================
+function switchMainTab(tabId) {
+  document.getElementById('tab-btn-comptes').classList.remove('active');
+  document.getElementById('tab-btn-batteries').classList.remove('active');
+  document.getElementById('tab-pane-comptes').classList.remove('active');
+  document.getElementById('tab-pane-batteries').classList.remove('active');
 
-  const btn = document.getElementById('tab-btn-' + tabName);
-  const pane = document.getElementById('tab-pane-' + tabName);
-  if (btn && pane) {
-    btn.classList.add('active');
-    pane.classList.add('active');
-    window.location.hash = '#' + tabName;
+  if (tabId === 'comptes') {
+    document.getElementById('tab-btn-comptes').classList.add('active');
+    document.getElementById('tab-pane-comptes').classList.add('active');
+  } else {
+    document.getElementById('tab-btn-batteries').classList.add('active');
+    document.getElementById('tab-pane-batteries').classList.add('active');
   }
 }
 
-window.addEventListener('DOMContentLoaded', () => {
-  const hash = window.location.hash.replace('#', '');
-  if (hash === 'batteries' || hash === 'comptes') {
-    switchMainTab(hash);
-  }
-
-  // Fermeture des menus détails au clic extérieur
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('details.filter-dropdown-details') && !e.target.closest('.admin-pill-btn')) {
-      document.querySelectorAll('details.filter-dropdown-details').forEach(d => d.removeAttribute('open'));
-    }
-  });
-
-  // Réinitialisation aux étapes initiales à chaque ouverture
-  const dAccount = document.getElementById('details-account-filter');
-  if (dAccount) {
-    dAccount.addEventListener('toggle', () => { if (dAccount.open) backToAccountCrit(); });
-  }
-  const dBattery = document.getElementById('details-battery-filter');
-  if (dBattery) {
-    dBattery.addEventListener('toggle', () => { if (dBattery.open) backToBatteryCrit(); });
-  }
-});
-
-
 // ============================================================================
-// FILTRAGE DYNAMIQUE DES COMPTES
+// GESTION DU MENU FILTRE DÉROULANT DES COMPTES
 // ============================================================================
-const accountActiveFilters = {
+let accountActiveFilters = {
   role: null,
   roleLabel: '',
   battery: null
 };
 
-function backToAccountCrit() {
-  const step = document.getElementById('account-crit-step');
-  const r = document.getElementById('account-val-role');
-  const b = document.getElementById('account-val-battery');
-  if (step) step.style.display = 'block';
-  if (r) r.style.display = 'none';
-  if (b) b.style.display = 'none';
-}
-
 function openAccountCritValues(crit) {
-  const step = document.getElementById('account-crit-step');
-  if (step) step.style.display = 'none';
-  if (crit === 'role') document.getElementById('account-val-role').style.display = 'block';
-  if (crit === 'battery') document.getElementById('account-val-battery').style.display = 'block';
+  document.getElementById('account-crit-step').style.display = 'none';
+  if (crit === 'role') {
+    document.getElementById('account-val-role').style.display = 'block';
+  } else if (crit === 'battery') {
+    document.getElementById('account-val-battery').style.display = 'block';
+  }
 }
 
-function applyAccountFilterCriteria(crit, value, displayLabel) {
-  accountActiveFilters[crit] = value;
-  if (crit === 'role') accountActiveFilters.roleLabel = displayLabel;
+function backToAccountCrit() {
+  document.getElementById('account-crit-step').style.display = 'block';
+  document.getElementById('account-val-role').style.display = 'none';
+  document.getElementById('account-val-battery').style.display = 'none';
+}
+
+function applyAccountFilterCriteria(crit, val, label) {
+  if (crit === 'role') {
+    accountActiveFilters.role = val;
+    accountActiveFilters.roleLabel = label;
+  } else if (crit === 'battery') {
+    accountActiveFilters.battery = val;
+  }
 
   const d = document.getElementById('details-account-filter');
   if (d) d.removeAttribute('open');
+  backToAccountCrit();
 
   renderAccountFilterChips();
   filterAccounts();
@@ -749,8 +764,9 @@ function filterAccounts() {
 // ============================================================================
 // 4 SOUS-ONGLETS & FILTRAGE DYNAMIQUE DES BATTERIES
 // ============================================================================
-let currentBatterySubtab = 'all';
-const batteryActiveFilters = {
+let currentBatterySubTab = 'all';
+
+let batteryActiveFilters = {
   status: null,
   statusLabel: '',
   loc: null,
@@ -759,40 +775,52 @@ const batteryActiveFilters = {
   healthLabel: ''
 };
 
-function switchBatteryFilterTab(filterKey) {
-  currentBatterySubtab = filterKey;
-  document.querySelectorAll('.battery-subtab-btn').forEach(btn => btn.classList.remove('active'));
-  const activeBtn = document.getElementById('subtab-btn-' + filterKey);
+function switchBatteryFilterTab(filterType) {
+  currentBatterySubTab = filterType;
+
+  document.querySelectorAll('.battery-subtab-btn').forEach(btn => {
+    btn.classList.remove('active');
+  });
+
+  const activeBtn = document.getElementById('subtab-btn-' + filterType);
   if (activeBtn) activeBtn.classList.add('active');
 
   filterBatteriesTable();
 }
 
-function backToBatteryCrit() {
-  const step = document.getElementById('battery-crit-step');
-  const st = document.getElementById('battery-val-status');
-  const l = document.getElementById('battery-val-loc');
-  const h = document.getElementById('battery-val-health');
-  if (step) step.style.display = 'block';
-  if (st) st.style.display = 'none';
-  if (l) l.style.display = 'none';
-  if (h) h.style.display = 'none';
-}
-
 function openBatteryCritValues(crit) {
-  const step = document.getElementById('battery-crit-step');
-  if (step) step.style.display = 'none';
-  if (crit === 'status') document.getElementById('battery-val-status').style.display = 'block';
-  if (crit === 'loc') document.getElementById('battery-val-loc').style.display = 'block';
-  if (crit === 'health') document.getElementById('battery-val-health').style.display = 'block';
+  document.getElementById('battery-crit-step').style.display = 'none';
+  if (crit === 'status') {
+    document.getElementById('battery-val-status').style.display = 'block';
+  } else if (crit === 'loc') {
+    document.getElementById('battery-val-loc').style.display = 'block';
+  } else if (crit === 'health') {
+    document.getElementById('battery-val-health').style.display = 'block';
+  }
 }
 
-function applyBatteryFilterCriteria(crit, value, displayLabel) {
-  batteryActiveFilters[crit] = value;
-  batteryActiveFilters[crit + 'Label'] = displayLabel;
+function backToBatteryCrit() {
+  document.getElementById('battery-crit-step').style.display = 'block';
+  document.getElementById('battery-val-status').style.display = 'none';
+  document.getElementById('battery-val-loc').style.display = 'none';
+  document.getElementById('battery-val-health').style.display = 'none';
+}
+
+function applyBatteryFilterCriteria(crit, val, label) {
+  if (crit === 'status') {
+    batteryActiveFilters.status = val;
+    batteryActiveFilters.statusLabel = label;
+  } else if (crit === 'loc') {
+    batteryActiveFilters.loc = val;
+    batteryActiveFilters.locLabel = label;
+  } else if (crit === 'health') {
+    batteryActiveFilters.health = val;
+    batteryActiveFilters.healthLabel = label;
+  }
 
   const d = document.getElementById('details-battery-filter');
   if (d) d.removeAttribute('open');
+  backToBatteryCrit();
 
   renderBatteryFilterChips();
   filterBatteriesTable();
@@ -800,7 +828,9 @@ function applyBatteryFilterCriteria(crit, value, displayLabel) {
 
 function removeBatteryFilter(crit) {
   batteryActiveFilters[crit] = null;
-  batteryActiveFilters[crit + 'Label'] = '';
+  if (crit === 'status') batteryActiveFilters.statusLabel = '';
+  if (crit === 'loc') batteryActiveFilters.locLabel = '';
+  if (crit === 'health') batteryActiveFilters.healthLabel = '';
 
   renderBatteryFilterChips();
   filterBatteriesTable();
@@ -818,7 +848,6 @@ function clearAllBatteryFilters() {
   const d = document.getElementById('details-battery-filter');
   if (d) d.removeAttribute('open');
 
-  switchBatteryFilterTab('all');
   renderBatteryFilterChips();
   filterBatteriesTable();
 }
@@ -853,7 +882,7 @@ function renderBatteryFilterChips() {
     container.appendChild(chip);
   }
 
-  clearBtn.style.display = (hasFilter || document.getElementById('battery-search-input').value || currentBatterySubtab !== 'all') ? 'inline-block' : 'none';
+  clearBtn.style.display = (hasFilter || document.getElementById('battery-search-input').value) ? 'inline-block' : 'none';
 }
 
 function filterBatteriesTable() {
@@ -862,49 +891,53 @@ function filterBatteriesTable() {
   let visibleCount = 0;
 
   rows.forEach(row => {
-    const bid = row.getAttribute('data-bid') || '';
+    const id = row.getAttribute('data-id') || '';
     const model = row.getAttribute('data-model') || '';
     const status = row.getAttribute('data-status') || '';
-    const loc = row.getAttribute('data-loc') || '';
-    const soh = parseInt(row.getAttribute('data-soh') || '0', 10);
-
-    const isHealthy = row.getAttribute('data-healthy') === '1';
+    const soh = parseFloat(row.getAttribute('data-soh') || '0');
+    const location = row.getAttribute('data-location') || '';
     const isDamaged = row.getAttribute('data-damaged') === '1';
     const isTransit = row.getAttribute('data-transit') === '1';
     const isTri = row.getAttribute('data-tri') === '1';
+    const isHealthy = row.getAttribute('data-healthy') === '1';
 
-    // 1. Filtrage par sous-onglet de cycle de vie (4 onglets)
-    let matchSubtab = true;
-    if (currentBatterySubtab === 'healthy') matchSubtab = isHealthy;
-    else if (currentBatterySubtab === 'damaged') matchSubtab = isDamaged;
-    else if (currentBatterySubtab === 'transit') matchSubtab = isTransit;
-    else if (currentBatterySubtab === 'tri') matchSubtab = isTri;
+    // 1. Filtrage par sous-onglet de cycle de vie
+    let matchTab = false;
+    if (currentBatterySubTab === 'all') matchTab = true;
+    else if (currentBatterySubTab === 'healthy') matchTab = isHealthy;
+    else if (currentBatterySubTab === 'damaged') matchTab = isDamaged;
+    else if (currentBatterySubTab === 'transit') matchTab = isTransit;
+    else if (currentBatterySubTab === 'tri') matchTab = isTri;
 
-    // 2. Recherche textuelle
+    // 2. Filtrage textuel rapide
     let matchQuery = true;
     if (query) {
-      matchQuery = bid.includes(query) || model.includes(query) || loc.includes(query) || status.toLowerCase().includes(query);
+      matchQuery = id.includes(query) || model.includes(query) || status.toLowerCase().includes(query) || location.includes(query);
     }
 
-    // 3. Filtre de statut
+    // 3. Filtrage dynamique par statut
     let matchStatus = true;
     if (batteryActiveFilters.status) {
       matchStatus = (status === batteryActiveFilters.status);
     }
 
-    // 4. Filtre de localisation
+    // 4. Filtrage dynamique par lieu
     let matchLoc = true;
     if (batteryActiveFilters.loc) {
-      matchLoc = loc.includes(batteryActiveFilters.loc);
+      if (batteryActiveFilters.loc === 'garage') matchLoc = location.includes('garage');
+      else if (batteryActiveFilters.loc === 'nanterre') matchLoc = location.includes('nanterre');
+      else if (batteryActiveFilters.loc === 'lyon') matchLoc = location.includes('rhône') || location.includes('lyon');
     }
 
-    // 5. Filtre de santé SoH
+    // 5. Filtrage dynamique par santé SoH
     let matchHealth = true;
-    if (batteryActiveFilters.health === 'high') matchHealth = (soh >= 80);
-    else if (batteryActiveFilters.health === 'mid') matchHealth = (soh >= 60 && soh < 80);
-    else if (batteryActiveFilters.health === 'low') matchHealth = (soh < 60);
+    if (batteryActiveFilters.health) {
+      if (batteryActiveFilters.health === 'high') matchHealth = (soh >= 80);
+      else if (batteryActiveFilters.health === 'mid') matchHealth = (soh >= 60 && soh < 80);
+      else if (batteryActiveFilters.health === 'low') matchHealth = (soh < 60);
+    }
 
-    if (matchSubtab && matchQuery && matchStatus && matchLoc && matchHealth) {
+    if (matchTab && matchQuery && matchStatus && matchLoc && matchHealth) {
       row.style.display = '';
       visibleCount++;
     } else {
@@ -920,8 +953,26 @@ function filterBatteriesTable() {
 
   const clearBtn = document.getElementById('btn-clear-batteries');
   if (clearBtn) {
-    clearBtn.style.display = (query || batteryActiveFilters.status || batteryActiveFilters.loc || batteryActiveFilters.health || currentBatterySubtab !== 'all') ? 'inline-block' : 'none';
+    const hasActiveFilters = (batteryActiveFilters.status || batteryActiveFilters.loc || batteryActiveFilters.health);
+    clearBtn.style.display = (query || hasActiveFilters) ? 'inline-block' : 'none';
   }
 }
+
+// Fermeture des popovers en cliquant en dehors
+document.addEventListener('click', function(e) {
+  const accountDetails = document.getElementById('details-account-filter');
+  if (accountDetails && accountDetails.hasAttribute('open')) {
+    if (!accountDetails.contains(e.target)) {
+      accountDetails.removeAttribute('open');
+    }
+  }
+
+  const batteryDetails = document.getElementById('details-battery-filter');
+  if (batteryDetails && batteryDetails.hasAttribute('open')) {
+    if (!batteryDetails.contains(e.target)) {
+      batteryDetails.removeAttribute('open');
+    }
+  }
+});
 </script>
 {% endblock %}
